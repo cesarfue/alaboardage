@@ -145,16 +145,17 @@
 
   let editing = $state<{ id: string | null } | null>(null);
   let editorName = $state("");
-  let editorQuery = $state("");
+  let editorTerms = $state<string[]>([]);
   let editorLocation = $state("");
 
   function openEditor(s?: SavedSearch) {
     closeAll();
     editing = { id: s?.id ?? null };
-    editorQuery = s?.queries[0] ?? query.trim();
+    editorTerms = s?.queries ?? (query.trim() ? [query.trim()] : []);
     editorLocation = s?.locations[0] ?? location.trim();
     editorName =
-      s?.name ?? [editorQuery, editorLocation].filter(Boolean).join(" · ");
+      s?.name ??
+      [editorTerms.join(", "), editorLocation].filter(Boolean).join(" · ");
   }
 
   async function deleteFromEditor(id: string) {
@@ -468,7 +469,7 @@
         <div class="fixed z-50 top-[calc(var(--bar)+0.5rem)] right-3 max-h-[calc(100dvh-var(--bar)-1rem)] overflow-y-auto">
           <SearchEditor
             bind:name={editorName}
-            bind:query={editorQuery}
+            bind:terms={editorTerms}
             bind:location={editorLocation}
             title="Enregistrer cette recherche"
             submitLabel="Enregistrer"
@@ -584,7 +585,7 @@
             <div class="fixed z-50 top-[calc(var(--bar)+0.5rem)] right-3 max-h-[calc(100dvh-var(--bar)-1rem)] overflow-y-auto">
               <SearchEditor
                 bind:name={editorName}
-                bind:query={editorQuery}
+                bind:terms={editorTerms}
                 bind:location={editorLocation}
                 title={editing.id === null
                   ? "Enregistrer cette recherche"

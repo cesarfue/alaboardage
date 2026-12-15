@@ -594,7 +594,7 @@
 
   // Hoist title-filter word list: computed once per query change, not per job
   const titleWordGroups = $derived(
-    queries
+    (activeSearch ? activeSearch.queries : queries)
       .map((q) => q.trim().split(/\s+/).filter(Boolean).map(normalizeText))
       .filter((words) => words.length > 0),
   );

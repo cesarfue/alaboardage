@@ -3,7 +3,7 @@
 
   let {
     name = $bindable(""),
-    query = $bindable(""),
+    terms = $bindable<string[]>([]),
     location = $bindable(""),
     title,
     submitLabel,
@@ -14,7 +14,7 @@
     onClose,
   }: {
     name?: string;
-    query?: string;
+    terms?: string[];
     location?: string;
     title: string;
     submitLabel: string;
@@ -29,17 +29,49 @@
     onClose: () => void;
   } = $props();
 
+  let draft = $state("");
+
   const canSubmit = $derived(
-    name.trim().length > 0 &&
-      query.trim().length > 0 &&
-      location.trim().length > 0,
+    name.trim().length > 0 && terms.length > 0 && location.trim().length > 0,
   );
 
+  function addTerm() {
+    const t = draft.trim();
+    if (t && !terms.some((x) => x.toLowerCase() === t.toLowerCase()))
+      terms = [...terms, t];
+    draft = "";
+  }
+
+  function removeTerm(i: number) {
+    terms = terms.filter((_, idx) => idx !== i);
+  }
+
+  function onDraftKeydown(e: KeyboardEvent) {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      addTerm();
+    } else if (e.key === "Backspace" && draft === "" && terms.length > 0) {
+      terms = terms.slice(0, -1);
+    }
+  }
+
   function submit() {
-    if (!canSubmit) return;
+    const t = draft.trim();
+    const finalTerms =
+      t && !terms.some((x) => x.toLowerCase() === t.toLowerCase())
+        ? [...terms, t]
+        : terms;
+    if (
+      name.trim().length === 0 ||
+      finalTerms.length === 0 ||
+      location.trim().length === 0
+    )
+      return;
+    terms = finalTerms;
+    draft = "";
     onSubmit({
       name: name.trim(),
-      queries: [query.trim()],
+      queries: finalTerms.map((x) => x.trim()).filter(Boolean),
       locations: [location.trim()],
     });
   }
@@ -81,15 +113,38 @@
   </section>
 
   <section class="flex flex-col gap-2">
-    {@render field("search-query", "Intitulé de poste")}
+    {@render field("search-query", "Intitulés acceptés")}
+    {#if terms.length > 0}
+      <div class="flex flex-wrap gap-1.5">
+        {#each terms as term, i (term)}
+          <span
+            class="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs"
+          >
+            {term}
+            <button
+              type="button"
+              onclick={() => removeTerm(i)}
+              aria-label={`Retirer ${term}`}
+              class="text-muted-foreground hover:text-foreground"
+            >
+              <X size={12} />
+            </button>
+          </span>
+        {/each}
+      </div>
+    {/if}
     <input
       id="search-query"
       type="text"
-      bind:value={query}
-      placeholder="développeur"
+      bind:value={draft}
+      placeholder="DevOps, puis Entrée pour ajouter…"
       class="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
-      onkeydown={(e) => e.key === "Enter" && submit()}
+      onkeydown={onDraftKeydown}
+      onblur={addTerm}
     />
+    <p class="text-xs text-muted-foreground">
+      Une offre est retenue si son intitulé contient l'un de ces termes.
+    </p>
   </section>
 
   <section class="flex flex-col gap-2">
