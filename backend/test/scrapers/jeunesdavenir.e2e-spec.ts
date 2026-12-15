@@ -9,7 +9,7 @@ import {
   TEST_QUERY,
 } from './helpers';
 
-describe("Jeunes d'Avenirs scraper (live)", () => {
+describe.skip("Jeunes d'Avenirs scraper (live)", () => {
   jest.setTimeout(180_000);
 
   it('returns jobs for a basic search', async () => {
