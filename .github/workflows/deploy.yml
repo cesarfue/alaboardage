@@ -51,4 +51,4 @@ jobs:
           echo "$DEPLOY_SSH_KEY" > /tmp/deploy_key
           HOST=$(tailscale ip -4 cefuecloud)
           ssh -i /tmp/deploy_key -o StrictHostKeyChecking=accept-new ubuntu@"$HOST" \
-            'cd /opt/alaboardage && docker compose pull && docker compose up -d'
+            'cd /opt/alaboardage && docker compose pull && docker compose up -d && docker image prune -f'
